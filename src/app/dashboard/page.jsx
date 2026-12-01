@@ -20,6 +20,7 @@ export default function DashboardPage() {
   const router = useRouter()
 
   const [listings, setListings]   = useState([])
+  const [stats, setStats]         = useState(null)
   const [loading, setLoading]     = useState(true)
   const [deletingId, setDeletingId] = useState(null)
   const [page, setPage]           = useState(1)
@@ -37,11 +38,14 @@ export default function DashboardPage() {
     try {
       // Fetch all of the seller's listings in one request; pagination is
       // handled client-side (20 per page) for instant page switching.
-      const res  = await fetch('/api/listings/mine?limit=1000', {
+      const res  = await fetch('/api/listings/mine?limit=all', {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
-      if (data.success) setListings(data.data.listings)
+      if (data.success) {
+        setListings(data.data.listings)
+        if (data.data.stats) setStats(data.data.stats)
+      }
     } catch {
       toast.error('Failed to load listings')
     } finally {
@@ -59,7 +63,17 @@ export default function DashboardPage() {
       })
       const data = await res.json()
       if (data.success) {
+        const deleted = listings.find((l) => l.id === id)
         setListings((prev) => prev.filter((l) => l.id !== id))
+        if (deleted) {
+          setStats((prev) => prev ? {
+            total:    Math.max(0, prev.total - 1),
+            approved: prev.approved - (deleted.status === 'APPROVED' ? 1 : 0),
+            pending:  prev.pending  - (deleted.status === 'PENDING'  ? 1 : 0),
+            rejected: prev.rejected - (deleted.status === 'REJECTED' ? 1 : 0),
+            clicks:   Math.max(0, prev.clicks - (deleted.tracking?.whatsappClicks ?? 0)),
+          } : prev)
+        }
         toast.success('Listing deleted')
       } else {
         toast.error(data.error || 'Delete failed')
@@ -73,11 +87,11 @@ export default function DashboardPage() {
 
   if (!user) return null
 
-  // Derived stats
-  const approved = listings.filter((l) => l.status === 'APPROVED').length
-  const pending  = listings.filter((l) => l.status === 'PENDING').length
-  const rejected = listings.filter((l) => l.status === 'REJECTED').length
-  const clicks   = listings.reduce((s, l) => s + (l.tracking?.whatsappClicks ?? 0), 0)
+  // Use server-computed stats when available, falling back to derived counts
+  const totalCount = stats?.total    ?? listings.length
+  const approved   = stats?.approved ?? listings.filter((l) => l.status === 'APPROVED').length
+  const pending    = stats?.pending  ?? listings.filter((l) => l.status === 'PENDING').length
+  const clicks     = stats?.clicks   ?? listings.reduce((s, l) => s + (l.tracking?.whatsappClicks ?? 0), 0)
 
   // Search by item code, title or carat
   const query = search.trim().toLowerCase()
@@ -127,7 +141,7 @@ export default function DashboardPage() {
       {/* Stats grid */}
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
-          { label: 'Total listings', value: listings.length, icon: <Package size={18} />,       color: 'text-gray-500' },
+          { label: 'Total listings', value: totalCount,       icon: <Package size={18} />,       color: 'text-gray-500' },
           { label: 'Live listings',  value: approved,        icon: <Eye size={18} />,            color: 'text-green-600' },
           { label: 'Pending review', value: pending,         icon: <Clock size={18} />,          color: 'text-amber-600' },
           { label: 'WhatsApp clicks',value: clicks,          icon: <MessageCircle size={18} />,  color: 'text-gem-600' },
