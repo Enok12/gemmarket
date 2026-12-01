@@ -164,7 +164,7 @@ export default function ImageUpload({ images, onChange, maxImages = 5 }) {
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {images.map((img, index) => (
             <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
-              <Image src={img.url} alt={`Upload ${index + 1}`} fill className="object-cover" />
+              <Image src={img.url} alt={`Upload ${index + 1}`} fill sizes="(max-width: 640px) 33vw, 20vw" className="object-cover" />
               <button type="button" onClick={() => removeImage(index)}
                 className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <X size={10} />

@@ -239,6 +239,7 @@ export default async function HomePage() {
                   src={cat.image}
                   alt={cat.name}
                   fill
+                  sizes="(max-width: 640px) 25vw, 20vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (

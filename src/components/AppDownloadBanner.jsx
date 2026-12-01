@@ -65,6 +65,7 @@ export default function AppDownloadBanner() {
                     alt="GGMP App"
                     width={56}
                     height={56}
+                    unoptimized
                     className="object-contain rounded-xl"
                   />
                 </div>

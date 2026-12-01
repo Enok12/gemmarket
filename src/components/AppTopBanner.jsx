@@ -46,6 +46,7 @@ export default function AppTopBanner() {
               alt="GGMP Icon"
               width={18}
               height={18}
+              unoptimized
               className="rounded-full object-cover shrink-0"
             />
             <span>GGMP Mobile App</span>

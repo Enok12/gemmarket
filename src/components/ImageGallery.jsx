@@ -24,6 +24,7 @@ export default function ImageGallery({ images = [], title }) {
             src={current.imageUrl}
             alt={title}
             fill
+            sizes="(max-width: 1024px) 100vw, 60vw"
             className="object-cover"
             priority={active === 0}
           />
@@ -69,7 +70,7 @@ export default function ImageGallery({ images = [], title }) {
                 i === active ? 'border-gem-600' : 'border-gray-200 hover:border-gem-300'
               }`}
             >
-              <Image src={img.imageUrl} alt={`Photo ${i + 1}`} fill className="object-cover" />
+              <Image src={img.imageUrl} alt={`Photo ${i + 1}`} fill sizes="80px" className="object-cover" />
             </button>
           ))}
         </div>

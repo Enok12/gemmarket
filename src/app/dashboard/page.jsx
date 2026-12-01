@@ -218,6 +218,7 @@ export default function DashboardPage() {
                       src={listing.images[0].imageUrl}
                       alt={listing.title}
                       fill
+                      sizes="56px"
                       className="object-cover"
                     />
                   ) : (

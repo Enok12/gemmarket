@@ -258,7 +258,7 @@ const { user, token, isAdmin, isLoading } = useAuth()
                 {/* Thumbnail */}
                 <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100 shrink-0">
                   {listing.images?.[0] ? (
-                    <Image src={listing.images[0].imageUrl} alt={listing.title} fill className="object-cover" />
+                    <Image src={listing.images[0].imageUrl} alt={listing.title} fill sizes="64px" className="object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-2xl">💎</div>
                   )}
